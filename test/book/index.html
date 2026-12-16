@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta name="barbur-build" content="TEST 39522c25640b43464e2aacfaa3be8b23db110ef7 2026-11-30T10:48:05.903Z">
+<meta name="barbur-build" content="TEST 5fd9bcd71977e4739b6773ab29d3e4d87570f00d 2026-12-16T11:21:55.374Z">
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -553,6 +553,8 @@ function askSameDay(b){
 }
 function sameDayYes(){ S.sameDayOk = true; $('sameDayBox').classList.add('hidden'); $('confirmBtn').classList.remove('hidden'); confirmBooking(); }
 function sameDayNo(){ $('sameDayBox').classList.add('hidden'); $('confirmBtn').classList.remove('hidden'); $('review').classList.add('hidden'); $('timesBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+/** The end of a success message: says a mail was sent only when the server says so (missing = older backend = say nothing). */
+function mailNote(v){ return v === 'sent' ? ' אישור נשלח באימייל.' : v === 'not_sent' ? ' לא הצלחנו לשלוח אישור באימייל. פרטי השיעור מופיעים באזור האישי.' : ''; }
 function confirmBooking(){
   if (S.bookingPending) return;
   if (!S.resched && !S.sameDayOk) { var same = sameDayLesson(S.student, S.slot.ymd); if (same) { askSameDay(same); return; } }
@@ -565,9 +567,10 @@ function confirmBooking(){
     S.bookingPending = false;
     $('confirmBtn').disabled = false; $('confirmBtn').textContent = 'אישור הזמנה';
     if (!res.ok) { back(); msg(res.message); if (res.code==='SLOT_TAKEN') { invalidateWeeks(); loadWeek(S.weekStart); } return; }
-    applyBooked(res.data); msg('השיעור נקבע! אישור נשלח באימייל.', 'ok');
+    var done = 'השיעור נקבע!' + mailNote(res.data.confirmation_mail);
+    applyBooked(res.data); msg(done, 'ok');
     if (applyBalances(res.data.balances)) { renderHome(); show('home'); }
-    else refresh(function(){ msg('השיעור נקבע! אישור נשלח באימייל.', 'ok'); }); // compatibility with older TEST backends
+    else refresh(function(){ msg(done, 'ok'); }); // compatibility with older TEST backends
   }, { ghost: { into: 'upcoming', label: (st ? st.first_name + ' · ' : '') + fmtDay(S.slot.ymd) + ' ' + S.slot.hm }, fail: function(){ renderHome(); $('confirmBtn').textContent = 'אישור הזמנה'; } });
 }
 function confirmResched(){
@@ -576,9 +579,10 @@ function confirmResched(){
     S.bookingPending = false;
     $('confirmBtn').disabled = false; $('confirmBtn').textContent = 'אישור שינוי מועד';
     if (!res.ok) { msg(res.message); if (res.code==='SLOT_TAKEN') { invalidateWeeks(); loadWeek(S.weekStart); } if (res.code==='LATE') { S.resched = null; refresh(); } return; }
-    S.resched = null; applyBooked(res.data, true); msg('המועד שונה ל-' + fmtDay(res.data.ymd) + ' ' + res.data.hm + '. אישור נשלח באימייל.', 'ok');
+    var done = 'המועד שונה ל-' + fmtDay(res.data.ymd) + ' ' + res.data.hm + '.' + mailNote(res.data.confirmation_mail);
+    S.resched = null; applyBooked(res.data, true); msg(done, 'ok');
     if (applyBalances(res.data.balances)) { renderHome(); show('home'); }
-    else refresh(function(){ msg('המועד שונה ל-' + fmtDay(res.data.ymd) + ' ' + res.data.hm + '. אישור נשלח באימייל.', 'ok'); });
+    else refresh(function(){ msg(done, 'ok'); });
   });
 }
 

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta name="barbur-build" content="TEST 39522c25640b43464e2aacfaa3be8b23db110ef7 2026-11-30T10:48:05.903Z">
+<meta name="barbur-build" content="TEST 5fd9bcd71977e4739b6773ab29d3e4d87570f00d 2026-12-16T11:21:55.374Z">
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; img-src data:; connect-src https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -657,7 +657,7 @@ var Avail = (function(){
 var S = { token:null, email:'', B:null, H:null, hid:null };
 var DAYS = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 var STATUS = { CONFIRMED:['מאושר','ok'], PENDING:['ממתין','gray'], CANCELLED:['בוטל','gray'], LATE_CANCEL:['ביטול מאוחר (חויב)','warn'], NO_SHOW:['לא הגיע/ה (חויב)','warn'] };
-var KIND = { CUSTOMER_ONTIME:'ביטול לקוח', OFFICE_ONTIME:'ביטול משרד', OFFICE_WAIVED_LATE:'ויתור על חיוב', COACH:'ביטול מדריך', SCHOOL:'ביטול בי"ס', SYSTEM_FAILED:'כשל מערכת', CUSTOMER_LATE_FEE:'ביטול וחיוב מדריך' };
+var KIND = { OFFICE_RETRO:'ביטול רטרואקטיבי', CUSTOMER_ONTIME:'ביטול לקוח', OFFICE_ONTIME:'ביטול משרד', OFFICE_WAIVED_LATE:'ויתור על חיוב', COACH:'ביטול מדריך', SCHOOL:'ביטול בי"ס', SYSTEM_FAILED:'כשל מערכת', CUSTOMER_LATE_FEE:'ביטול וחיוב מדריך' };
 var GT = { PURCHASE:'רכישה', OPENING:'יתרת פתיחה', ADJUSTMENT:'תיקון' };
 
 // Navigation contains identifiers only, scoped to this session; no tokens, names or drafts.
@@ -925,13 +925,14 @@ function openHH(id, after){
 }
 function auditHtml(list){ return list.length ? list.map(function(a){ return '<div class="row" style="padding:5px 0"><div class="grow"><span class="muted">'+fmtTs(a.ts)+'</span> · '+esc(auditLabel(a.action))+(a.note?' <span class="muted">'+esc(noteLabel(a.note))+'</span>':'')+'</div><span class="muted">'+esc(a.actor)+'</span></div>'; }).join('') : '<div class="empty">אין פעולות</div>'; }
 function loadAudit(id){ call('off_householdAudit', [S.token, id], function(list){ if (S.hid !== id || !$('hhAudit')) return; $('hhAudit').innerHTML = auditHtml(list); }); }
-function noteLabel(n){ var m = /^([A-Z_]+) \| (CHARGE|NO_CHARGE) \| (IN_WINDOW|OUTSIDE_WINDOW)$/.exec(String(n)); if (m) return (m[1]==='LATE' ? 'ביטול מאוחר' : KIND[m[1]] || m[1]) + ' · ' + (m[2]==='CHARGE' ? 'בחיוב' : 'ללא חיוב') + ' · ' + (m[3]==='IN_WINDOW' ? 'בתוך חלון הביטול' : 'מחוץ לחלון הביטול'); // item 1: the choice
+function noteLabel(n){ var m = /^([A-Z_]+) \| (CHARGE|NO_CHARGE) \| (IN_WINDOW|OUTSIDE_WINDOW|AFTER_START)$/.exec(String(n)); if (m) return (m[1]==='LATE' ? 'ביטול מאוחר' : KIND[m[1]] || m[1]) + ' · ' + (m[2]==='CHARGE' ? 'בחיוב' : 'ללא חיוב') + ' · ' + (m[3]==='IN_WINDOW' ? 'בתוך חלון הביטול' : m[3]==='AFTER_START' ? 'אחרי תחילת השיעור' : 'מחוץ לחלון הביטול'); // item 1: the choice
   return String(n).replace(/^CUSTOMER\b/,'לפי שעות הזמינות').replace(/^OFFICE\b/,'מועד חריג').replace(/^PAST\b/,'רישום בדיעבד').replace(/^(ONTIME|LATE|WAIVED|RESTORE)$/, function(m){ return {ONTIME:'ביטול בזמן',LATE:'ביטול מאוחר',WAIVED:'ויתור',RESTORE:'הוחזר ליומן'}[m]; }); }
 function auditLabel(a){ return ({ COACH_ADD:'מדריך נוסף', COACH_UPDATE:'מדריך עודכן', CLOSURE_ADD:'סגירה נוספה', CLOSURE_UPDATE:'סגירה עודכנה', CLOSURE_REMOVE:'סגירה הוסרה', AVAIL_CHANGE:'שעות זמינות עודכנו', AVAIL_OVERRIDE_ADD:'שינוי זמינות לתאריך', AVAIL_OVERRIDE_REMOVE:'שינוי זמינות בוטל', LOGIN_TEST_BYPASS:'כניסת TEST', STAFF_LOGIN_GOOGLE:'כניסת צוות (Google)', IMPORT:'ייבוא לקוחות', TEST_RESET:'איפוס סביבת בדיקה', BOOKING_PENDING:'הזמנה נפתחה', BOOKING_CONFIRMED:'הזמנה אושרה', BOOKING_CANCEL:'הזמנה בוטלה', BOOKING_LATE:'ביטול מאוחר (חויב)', LATE_FEE_OPEN:'דמי מדריך — נפתח חיוב', LATE_FEE_COLLECTED:'דמי מדריך — נגבה', LATE_FEE_POSTPONED:'דמי מדריך — נדחה', LATE_FEE_CONVERTED:'דמי מדריך — הומר לביטול מאוחר', BOOKING_NOSHOW:'אי-הגעה', BOOKING_RESCHEDULE:'שינוי מועד', BOOKING_FAILED:'הזמנה נכשלה', BOOKING_ADOPT:'אירוע שויך', GRANT_ADD:'זיכוי נרשם', GRANT_VOID:'זיכוי בוטל', CONTACT_ADD:'איש קשר נוסף', CONTACT_UPDATE:'איש קשר עודכן', STUDENT_ADD:'שחיין/ית נוסף/ה', STUDENT_UPDATE:'שחיין/ית עודכן/ה', ASSIGN:'שיוך מאמן', HOUSEHOLD_ADD:'משפחה נוצרה', HOUSEHOLD_UPDATE:'משפחה עודכנה', LOGIN:'כניסת לקוח', OTP_SENT:'קוד נשלח', RECONCILE_MOVED:'אירוע הוזז ביומן', RECONCILE_MOVE_REJECTED:'הזזה ביומן נדחתה', RECONCILE_MISSING:'אירוע נעלם מהיומן', RECONCILE_CONFIRMED:'אושר בבדיקת יומן', RESOLVE_MISSING:'חריגה טופלה', NOTIFY_FAIL:'שליחת מייל נכשלה' })[a] || a; }
 function bookingRow(x){
   var acts = '';
   if (x.status==='CONFIRMED' && !x.started) acts = '<button class="btn sm" data-cx="'+esc(x.booking_id)+'" onclick="cx(\''+x.booking_id+'\','+(x.late?1:0)+')">ביטול</button><button class="btn sm ghost" onclick="resch(\''+x.booking_id+'\')">שינוי מועד</button>';
   if (x.status==='CONFIRMED' && x.started) acts = '<button class="btn sm sec" onclick="noShow(\''+x.booking_id+'\')">לא הגיע/ה</button>';
+  if ((x.status==='CONFIRMED' && x.started) || x.status==='NO_SHOW') acts += '<button class="btn sm ghost" data-retro="'+esc(x.booking_id)+'" onclick="retroCancel(\''+x.booking_id+'\')">ביטול ללא חיוב</button>';
   return '<div class="row"><div class="grow"><b>'+esc(fmtDay(x.ymd))+' '+esc(x.hm)+'</b> · '+esc(x.student)+' '+badge(x.needs_review ? 'REVIEW' : x.status)+(x.cancel_kind?' <span class="muted">'+esc(KIND[x.cancel_kind]||x.cancel_kind)+'</span>':'')+(x.cancel_reason?' <span class="muted">— '+esc(x.cancel_reason)+'</span>':'')+(x.needs_review?' <span class="muted">'+esc(x.review_reason)+'</span>':'')+(x.fee?' '+feeBadge(x.fee):'')+'<div class="muted">'+esc(x.coach)+' · הוזמן ע"י '+esc(x.booked_by)+'</div></div><div class="inline">'+acts+(x.fee?feeActs(x.fee):'')+'</div></div>';
 }
 function editHH(){ var h = S.H.household; ask('עריכת משפחה', [{k:'display_name',label:'שם',value:h.display_name,req:1},{k:'status',label:'סטטוס',type:'select',options:[['ACTIVE','פעיל'],['INACTIVE','לא פעיל']]},{k:'notes',label:'הערות',value:h.notes}], function(v){ v.household_id = h.household_id; call('off_saveHousehold', [S.token, v], function(){ msg('נשמר', true); openHH(h.household_id); }); }); }
@@ -981,6 +982,7 @@ function cx(id, late){
   function(v){ return late && v.choice === 'NOCHARGE' && !String(v.reason||'').trim() ? 'ביטול ללא חיוב בתוך חלון הביטול המאוחר מחייב סיבה' : ''; });
 }
 function noShow(id){ ask('אי-הגעה', [{type:'note', label:'לסמן אי-הגעה? השיעור יחויב.'}], function(){ call('off_noShow', [S.token, id], function(){ msg('סומן', true); openHH(S.hid); }); }); }
+function retroCancel(id){ ask('ביטול ללא חיוב', [{type:'note', label:'לבטל את השיעור ללא חיוב? יש לציין סיבה.'}, {k:'reason', label:'סיבה', req:1}], function(v){ call('off_cancel', [S.token, id, 'RETRO', v.reason], function(){ msg('השיעור בוטל ללא חיוב ונרשם כוויתור.', true); openHH(S.hid); }); }, 'אישור ביטול'); }
 function resch(id){ ask('שינוי מועד', [{k:'d',label:'תאריך חדש',type:'date',req:1},{k:'t',label:'שעה חדשה',type:'time',step:900,req:1}], function(v){ call('off_reschedule', [S.token, id, isoOf(v.d, v.t)], function(){ msg('המועד שונה והאירוע ביומן עודכן', true); openHH(S.hid); }); }); }
 // --- exceptions ---
 var EXK = { REVIEW:'לבדיקה', UNMANAGED:'אירוע ידני ביומן', DUPLICATE:'אירוע כפול', PERMISSION:'אין הרשאת כתיבה ליומן' };
